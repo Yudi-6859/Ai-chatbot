@@ -1,0 +1,55 @@
+import random
+from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.naive_bayes import MultinomialNB
+
+# Training data (intents + responses)
+training_data = {
+    "greeting": {
+        "patterns": ["hi", "hello", "hey", "good morning", "good evening"],
+        "responses": ["Hello! How can I help you?", "Hi there!", "Hey 👋"]
+    },
+    "goodbye": {
+        "patterns": ["bye", "goodbye", "see you", "take care"],
+        "responses": ["Goodbye! Have a nice day 😊", "See you soon!", "Bye 👋"]
+    },
+    "thanks": {
+        "patterns": ["thanks", "thank you", "thx"],
+        "responses": ["You're welcome!", "No problem!", "Anytime!"]
+    },
+    "feelings": {
+        "patterns": ["how are you", "what's up", "how is it going"],
+        "responses": ["I’m doing great! How about you?", "I’m fine, thanks!", "All good here 👍"]
+    }
+}
+
+# Prepare training data
+X = []
+y = []
+for intent, intent_data in training_data.items():
+    for pattern in intent_data["patterns"]:
+        X.append(pattern)
+        y.append(intent)
+
+# Convert text to numbers
+vectorizer = CountVectorizer()
+X_vector = vectorizer.fit_transform(X)
+
+# Train model
+model = MultinomialNB()
+model.fit(X_vector, y)
+
+# Chatbot response function
+def chatbot_response(user_input):
+    user_input_vector = vectorizer.transform([user_input])
+    intent = model.predict(user_input_vector)[0]
+    responses = training_data[intent]["responses"]
+    return random.choice(responses)
+
+# Chat loop
+print("AI Chatbot 🤖: Hello! Type 'bye' to exit.")
+while True:
+    user_message = input("You: ")
+    if "bye" in user_message.lower():
+        print("AI Chatbot 🤖: Goodbye!")
+        break
+    print("AI Chatbot 🤖:", chatbot_response(user_message))
